@@ -13,9 +13,13 @@ Code: `kubantov_task6.ipynb`, section Part A (Random Forest, 500 trees, min_samp
 
 ## Part B — Customer types, and records to check
 
-1. What I did to the columns before clustering, and why:
-2. How I chose the number of groups, and one line per group:
-3. How I decided which records are suspicious:
+1. What I did to the columns before clustering, and why: dropped `customer_id` and `account_number` (identifiers; the account number is 6 random unique digits, not behaviour). For the 40 faulty records (point 3) I replaced the charged spend by the spend their usage implies, so a billing error does not decide the customer type. Then I standardised all 5 columns (spend, data, voice, roaming, top-ups) to mean 0 / std 1, because spend is in thousands of tenge and roaming/top-ups are single digits — without scaling K-means distances would be driven almost only by spend and voice.
+2. How I chose the number of groups, and one line per group: K-means for k = 2…8, silhouette was highest at **k = 4** (0.56; k=3: 0.45, k=5: 0.49). k = 5 and 6 only split an existing group by top-ups count, not a new usage pattern. Groups (mean values):
+   - 0 — **data users** (698): ≈40 GB data, ≈155 voice min, spend ≈8,500 tg.
+   - 1 — **voice users** (587): ≈900 voice min, ≈8 GB data, spend ≈8,300 tg.
+   - 2 — **light / budget users** (316): ≈4 GB, ≈126 min, ≈1.7 top-ups, spend ≈3,000 tg.
+   - 3 — **travellers** (399): ≈9 roaming days, ≈20 GB, ≈350 min, spend ≈8,500 tg.
+3. How I decided which records are suspicious: spend is charged from usage, so I fitted a robust Huber regression spend ≈ 1486 + 150.7·GB + 6.0·min + 219·roaming days (Huber ignores the bad rows instead of bending towards them) and took the robust z-score of each residual. There is a clean gap: the 40th record has |z| = 9.5, the 41st only 4.2. These 40 are charged ≈0.4–0.7× (27 records) or ≈1.3–3.2× (13 records) what their own usage costs → `unusual.csv`.
 
 ## Part C — Support messages
 

@@ -23,5 +23,7 @@ Code: `kubantov_task6.ipynb`, section Part A (Random Forest, 500 trees, min_samp
 
 ## Part C — Support messages
 
-1. My estimate of macro-F1, and how I got it:
-2. The words my model relies on most for each topic, and what that told me:
+Model: TF-IDF of words (sublinear tf) + logistic regression (C = 10), trained on the text **with the reference line `Ref KZ-xx, desk xx` removed**.
+
+1. My estimate of macro-F1, and how I got it: **≈0.82** (mean 0.824, std 0.014, range 0.80–0.85) from 5-fold stratified CV repeated 3 times on messages_train, with the reference line removed in every fold. Per topic (out-of-fold): network 0.85, billing 0.84, account 0.84, device 0.77 — device is the hardest. Bigrams, linear SVM and Naive Bayes all gave 0.815–0.83. Many tickets also contain filler sentences ("Please help.", "It does not work.") or a sentence from another topic, which limits the score.
+2. The words my model relies on most for each topic, and what that told me: when I first kept the reference line, the top word of every topic was the desk code (billing **m2**, account **r7**, device **k4**, network **t9**) and CV showed a fake 0.98. In closed tickets the desk matches the topic 98.4 % of the time because it is set after an operator read the ticket, but on the new tickets it agrees with the text only 22.9 % (chance ≈ 25 %), so it is useless there and I removed it. Without it the top words describe the real problem — billing: *payment, price, refund, fee, failed*; network: *connection, unstable, down, website, mobile*; device: *router, sim, modem, damaged, hotspot, tablet*; account: *profile, number, delete, personal, registered, verification, app*.
